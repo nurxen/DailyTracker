@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Daily Tracker ✨</title>
+    <!-- Importar fuente Quicksand para el estilo friendly -->
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Iconos Phosphor (más suaves que FontAwesome) -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <!-- Tailwind CSS para estructura base -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        :root {
+            /* Paleta Pastel Cozy */
+            --bg-color: #fdfbf7;
+            --text-color: #4a4a4a;
+            --card-bg: #ffffff;
+            
+            --pastel-pink: #ffd1dc;
+            --pastel-pink-dark: #ffb7c5;
+            --pastel-blue: #c1e1ff;
+            --pastel-green: #caffbf;
+            --pastel-yellow: #fdffb6;
+            --pastel-purple: #e0c3fc;
+            --pastel-orange: #ffd6a5;
+            
+            --border-radius: 16px;
+            --shadow-soft: 0 4px 20px rgba(0,0,0,0.03);
+            --shadow-hover: 0 8px 25px rgba(0,0,0,0.06);
+        }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+
+        /* Títulos */
+        h1 { font-weight: 700; color: #5d5d5d; }
+        h2 { font-weight: 600; color: #666; font-size: 1.1rem; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem; }
+
+        /* Tarjetas */
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-soft);
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(0,0,0,0.02);
+        }
+        .card:hover {
+            box-shadow: var(--shadow-hover);
+            transform: translateY(-2px);
+        }
+
+        /* Decoración de bordes superiores por categoría */
+        .card-salud { border-top: 5px solid var(--pastel-green); }
+        .card-estudio { border-top: 5px solid var(--pastel-blue); }
+        .card-trabajo { border-top: 5px solid var(--pastel-orange); }
+        .card-autocuidado { border-top: 5px solid var(--pastel-pink); }
+        .card-ocio { border-top: 5px solid var(--pastel-yellow); }
+        .card-emocional { border-top: 5px solid var(--pastel-purple); }
+        .card-notas { border-top: 5px solid #dcdcdc; }
+
+        /* Inputs y Elementos de Formulario */
+        .input-group { margin-bottom: 1rem; }
+        
+        label {
+            display: block;
+            font-size: 0.9rem;
+            margin-bottom: 0.3rem;
+            font-weight: 600;
+            color: #777;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 0.6rem 1rem;
+            border: 2px solid #eee;
+            border-radius: 12px;
+            font-family: 'Quicksand', sans-serif;
+            transition: all 0.2s;
+            background-color: #fafafa;
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--pastel-blue);
+            background-color: #fff;
+        }
+
+        /* Checkboxes Personalizados */
+        .checkbox-wrapper {
+            display: flex;
+            align-items: center;
+            margin-bottom: 0.8rem;
+            cursor: pointer;
+        }
+        
+        input[type="checkbox"] {
+            appearance: none;
+            width: 22px;
+            height: 22px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            margin-right: 10px;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.2s;
+        }
+
+        input[type="checkbox"]:checked {
+            background-color: var(--pastel-pink-dark);
+            border-color: var(--pastel-pink-dark);
+        }
+
+        input[type="checkbox"]:checked::after {
+            content: '✔';
+            color: white;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 14px;
+        }
+
+        /* Botones de Selección 1-5 */
+        .rating-container {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .rating-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 2px solid #eee;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-weight: bold;
+            color: #888;
+            transition: all 0.2s;
+        }
+
+        .rating-btn.active {
+            background-color: var(--pastel-purple);
+            border-color: var(--pastel-purple);
+            color: white;
+            transform: scale(1.1);
+        }
+
+        /* Selector de Mood (Emojis) */
+        .mood-container {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+        .mood-btn {
+            font-size: 1.8rem;
+            opacity: 0.5;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: none;
+            border: none;
+        }
+        .mood-btn:hover { transform: scale(1.2); opacity: 0.8; }
+        .mood-btn.active { opacity: 1; transform: scale(1.25); filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1)); }
+
+        /* Date Picker Bonito */
+        .date-container {
+            background: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            border: 2px solid var(--pastel-blue);
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+        input[type="date"] {
+            border: none;
+            font-family: 'Quicksand';
+            font-size: 1.1rem;
+            color: #555;
+            outline: none;
+            background: transparent;
+        }
+
+        /* Botones Acción */
+        .btn-download {
+            background-color: #f0f0f0;
+            color: #666;
+            padding: 0.5rem 1rem;
+            border-radius: 12px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+        .btn-download:hover { background-color: #e0e0e0; }
+
+        /* Toast de guardado */
+        #save-toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--pastel-green);
+            color: #3e5e3e;
+            padding: 10px 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+        #save-toast.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body class="pb-10">
+
+    <!-- Header -->
+    <header class="max-w-4xl mx-auto p-6 flex flex-col md:flex-row justify-between items-center gap-4">
+        <div>
+            <h1 class="text-3xl mb-1">Daily Tracker <span class="text-pink-300">🌸</span></h1>
+            <p class="text-gray-400 text-sm">Registra tu día, analiza tu año.</p>
+        </div>
+        
+        <div class="date-container">
+            <i class="ph ph-calendar-blank text-xl text-blue-300"></i>
+            <input type="date" id="date-picker">
+        </div>
+    </header>
+
+    <!-- Main Grid -->
+    <main class="max-w-4xl mx-auto px-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+        <!-- 1. SALUD -->
+        <section class="card card-salud relative group">
+            <h2><i class="ph ph-heart text-green-400"></i> Salud</h2>
+            
+            <label class="checkbox-wrapper">
+                <input type="checkbox" id="health-exercise-check">
+                <span>Hice ejercicio</span>
+            </label>
+
+            <div class="input-group">
+                <label>Minutos</label>
+                <input type="number" id="health-mins" placeholder="0">
+            </div>
+
+            <div class="input-group">
+                <label>Tipo de ejercicio</label>
+                <input type="text" id="health-type" placeholder="Yoga, Gym, Caminata...">
+            </div>
+
+            <div class="input-group">
+                <label>Vasos de agua 💧</label>
+                <input type="number" id="health-water" placeholder="0">
+            </div>
+
+            <label class="checkbox-wrapper">
+                <input type="checkbox" id="health-sick">
+                <span>Estaba mala / enferma</span>
+            </label>
+
+            <div class="input-group">
+                <label>Nivel de energía</label>
+                <div class="rating-container" data-target="health-energy">
+                    <div class="rating-btn" onclick="setRating('health-energy', 1)">1</div>
+                    <div class="rating-btn" onclick="setRating('health-energy', 2)">2</div>
+                    <div class="rating-btn" onclick="setRating('health-energy', 3)">3</div>
+                    <div class="rating-btn" onclick="setRating('health-energy', 4)">4</div>
+                    <div class="rating-btn" onclick="setRating('health-energy', 5)">5</div>
+                </div>
+                <input type="hidden" id="health-energy">
+            </div>
+        </section>
+
+        <!-- 2. ESTUDIO -->
+        <section class="card card-estudio">
+            <h2><i class="ph ph-book-open text-blue-400"></i> Estudio & 3D</h2>
+
+            <label class="checkbox-wrapper">
+                <input type="checkbox" id="study-read-check">
+                <span>Leí hoy</span>
+            </label>
+            <div class="input-group">
+                <input type="number" id="study-read-mins" placeholder="Minutos leyendo" class="mb-2">
+                <input type="text" id="study-read-what" placeholder="¿Qué leíste?">
+            </div>
+
+            <div class="border-t border-gray-100 my-3"></div>
+
+            <label class="checkbox-wrapper">
+                <input type="checkbox" id="study-study-check">
+                <span>Estudié (Académico)</span>
+            </label>
+            <div class="input-group">
+                <input type="number" id="study-mins" placeholder="Minutos estudiando">
+            </div>
+
+            <label class="checkbox-wrapper">
+                <input type="checkbox" id="study-duolingo">
+                <span>Duolingo 🦉</span>
+            </label>
+
+            <div class="border-t border-gray-100 my-3"></div>
+
+            <label class="checkbox-wrapper">
+                <input type="checkbox" id="study-3d-model">
+                <span>Modelé en 3D</span>
+            </label>
+            <div class="input-group">
+                <input type="number" id="study-3d-mins" placeholder="Minutos modelando">
+            </div>
+
+            <label class="checkbox-wrapper">
+                <input type="checkbox" id="study-3d-course">
+                <span>Formación 3D</span>
+            </label>
+             <div class="input-group">
+                <input type="number" id="study-3d-course-mins" placeholder="Minutos formación">
+            </div>
+        </section>
+
+        <!-- 3. TRABAJO -->
+        <section class="card card-trabajo">
+            <h2><i class="ph ph-briefcase text-orange-300"></i> Trabajo</h2>
+            
+            <label class="checkbox-wrapper">
+                <input type="checkbox" id="work-check">
+                <span>Trabajé hoy</span>
+            </label>
+
+            <div class="input-group">
+                <label>Horas trabajadas</label>
+                <input type="number" id="work-hours" step="0.5" placeholder="0">
+            </div>
+
+            <div class="input-group">
+                <label>Productividad</label>
+                <div class="rating-container" data-target="work-productivity">
+                    <div class="rating-btn" onclick="setRating('work-productivity', 1)">1</div>
+                    <div class="rating-btn" onclick="setRating('work-productivity', 2)">2</div>
+                    <div class="rating-btn" onclick="setRating('work-productivity', 3)">3</div>
+                    <div class="rating-btn" onclick="setRating('work-productivity', 4)">4</div>
+                    <div class="rating-btn" onclick="setRating('work-productivity', 5)">5</div>
+                </div>
+                <input type="hidden" id="work-productivity">
+            </div>
+
+            <div class="input-group mt-4">
+                <label>Notas de trabajo</label>
+                <textarea id="work-notes" rows="3" placeholder="Reuniones, logros..."></textarea>
+            </div>
+        </section>
+
+        <!-- 4. AUTOCUIDADO -->
+        <section class="card card-autocuidado">
+            <h2><i class="ph ph-sparkle text-pink-300"></i> Autocuidado</h2>
+            
+            <label class="checkbox-wrapper">
+                <input type="checkbox" id="care-skincare-am">
+                <span>Skincare AM (Mañana)</span>
+            </label>
+
+            <label class="checkbox-wrapper">
+                <input type="checkbox" id="care-skincare-pm">
+                <span>Skincare PM (Noche)</span>
+            </label>
+
+            <label class="checkbox-wrapper">
+                <input type="checkbox" id="care-makeup">
+                <span>Me maquillé</span>
+            </label>
+
+            <label class="checkbox-wrapper">
+                <input type="checkbox" id="care-retainers">
+                <span>Me puse las fundas/retenedores</span>
+            </label>
+        </section>
+
+        <!-- 5. OCIO -->
+        <section class="card card-ocio">
+            <h2><i class="ph ph-coffee text-yellow-400"></i> Ocio</h2>
+            
+            <div class="input-group">
+                <label>Cafés tomados ☕</label>
+                <input type="number" id="leisure-coffee" placeholder="0">
+            </div>
+
+            <div class="flex items-center gap-2 mb-2">
+                 <input type="checkbox" id="leisure-alcohol">
+                 <label for="leisure-alcohol" class="mb-0">Bebí alcohol</label>
+            </div>
+            <input type="number" id="leisure-alcohol-amt" placeholder="¿Cuántas copas/cervezas?" class="mb-4 hidden w-full p-2 border border-gray-200 rounded-lg">
+
+            <div class="flex items-center gap-2 mb-2">
+                <input type="checkbox" id="leisure-games">
+                <label for="leisure-games" class="mb-0">Videojuegos</label>
+            </div>
+            <input type="number" id="leisure-games-mins" placeholder="Minutos jugando" class="mb-4 hidden w-full p-2 border border-gray-200 rounded-lg">
+
+            <div class="input-group">
+                <label>Tiempo en redes (minutos)</label>
+                <input type="number" id="leisure-social" placeholder="0">
+            </div>
+
+            <label class="checkbox-wrapper">
+                <input type="checkbox" id="leisure-home">
+                <span>Me quedé en casa 🏠</span>
+            </label>
+
+            <label class="checkbox-wrapper">
+                <input type="checkbox" id="leisure-party">
+                <span>Salí de fiesta 🎉</span>
+            </label>
+        </section>
+
+        <!-- 6. ESTADO EMOCIONAL -->
+        <section class="card card-emocional">
+            <h2><i class="ph ph-smiley text-purple-400"></i> Estado Emocional</h2>
+            
+            <label>Mood General</label>
+            <div class="mood-container">
+                <button class="mood-btn" onclick="setMood(1)" title="Muy mal">😫</button>
+                <button class="mood-btn" onclick="setMood(2)" title="Mal">😕</button>
+                <button class="mood-btn" onclick="setMood(3)" title="Normal">😐</button>
+                <button class="mood-btn" onclick="setMood(4)" title="Bien">🙂</button>
+                <button class="mood-btn" onclick="setMood(5)" title="Increíble">✨</button>
+            </div>
+            <input type="hidden" id="mood-rating">
+
+            <div class="input-group">
+                <label>Describe cómo te sientes</label>
+                <input type="text" id="mood-text" placeholder="Feliz, ansiosa, cansada...">
+            </div>
+        </section>
+
+        <!-- 7. NOTAS -->
+        <section class="card card-notas md:col-span-2 lg:col-span-3">
+            <h2><i class="ph ph-pencil-simple text-gray-400"></i> Notas del día</h2>
+            <textarea id="daily-notes" rows="4" placeholder="Escribe aquí cualquier cosa que quieras recordar de hoy..."></textarea>
+        </section>
+
+    </main>
+
+    <!-- Footer / Data Controls -->
+    <footer class="max-w-4xl mx-auto mt-10 mb-20 px-4 text-center">
+        <button onclick="downloadData()" class="btn-download text-sm flex items-center gap-2 mx-auto">
+            <i class="ph ph-download-simple"></i> Descargar Datos (JSON)
+        </button>
+        <p class="text-xs text-gray-400 mt-4">Los datos se guardan automáticamente en tu navegador.</p>
+    </footer>
+
+    <!-- Toast Notification -->
+    <div id="save-toast">✨ Guardado</div>
+
+    <script>
+        // --- 1. CONFIGURACIÓN Y SELECTORES ---
+        const datePicker = document.getElementById('date-picker');
+        const saveToast = document.getElementById('save-toast');
+
+        // Mapeo de todos los IDs de inputs a claves del objeto de datos
+        // Tipos: 'chk' (checkbox), 'num' (number), 'txt' (text/textarea), 'val' (hidden inputs for ratings)
+        const fields = {
+            // Salud
+            'health-exercise-check': 'chk',
+            'health-mins': 'num',
+            'health-type': 'txt',
+            'health-water': 'num',
+            'health-sick': 'chk',
+            'health-energy': 'val',
+            
+            // Estudio
+            'study-read-check': 'chk',
+            'study-read-mins': 'num',
+            'study-read-what': 'txt',
+            'study-study-check': 'chk',
+            'study-mins': 'num',
+            'study-duolingo': 'chk',
+            'study-3d-model': 'chk',
+            'study-3d-mins': 'num',
+            'study-3d-course': 'chk',
+            'study-3d-course-mins': 'num',
+
+            // Trabajo
+            'work-check': 'chk',
+            'work-hours': 'num',
+            'work-productivity': 'val',
+            'work-notes': 'txt',
+
+            // Autocuidado
+            'care-skincare-am': 'chk',
+            'care-skincare-pm': 'chk',
+            'care-makeup': 'chk',
+            'care-retainers': 'chk',
+
+            // Ocio
+            'leisure-coffee': 'num',
+            'leisure-alcohol': 'chk',
+            'leisure-alcohol-amt': 'num',
+            'leisure-games': 'chk',
+            'leisure-games-mins': 'num',
+            'leisure-social': 'num',
+            'leisure-home': 'chk',
+            'leisure-party': 'chk',
+
+            // Emocional
+            'mood-rating': 'val',
+            'mood-text': 'txt',
+
+            // Notas
+            'daily-notes': 'txt'
+        };
+
+        // --- 2. INICIALIZACIÓN ---
+        
+        // Establecer fecha de hoy al cargar
+        const today = new Date().toISOString().split('T')[0];
+        datePicker.value = today;
+
+        // Cargar datos iniciales
+        loadData(today);
+
+        // --- 3. LOGICA DE VISUALIZACIÓN DINÁMICA ---
+
+        // Mostrar/Ocultar campos condicionales (Alcohol y Juegos)
+        document.getElementById('leisure-alcohol').addEventListener('change', (e) => {
+            const input = document.getElementById('leisure-alcohol-amt');
+            if(e.target.checked) { input.classList.remove('hidden'); input.focus(); }
+            else { input.classList.add('hidden'); input.value = ''; saveData(); }
+        });
+
+        document.getElementById('leisure-games').addEventListener('change', (e) => {
+            const input = document.getElementById('leisure-games-mins');
+            if(e.target.checked) { input.classList.remove('hidden'); input.focus(); }
+            else { input.classList.add('hidden'); input.value = ''; saveData(); }
+        });
+
+        // --- 4. FUNCIONES DE INTERFAZ (RATING Y MOOD) ---
+
+        // Función para los botones de 1-5
+        window.setRating = function(inputId, value) {
+            document.getElementById(inputId).value = value;
+            
+            // Actualizar visuales
+            const container = document.querySelector(`.rating-container[data-target="${inputId}"]`);
+            const buttons = container.querySelectorAll('.rating-btn');
+            
+            buttons.forEach((btn, index) => {
+                if (index + 1 === value) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+            saveData();
+        };
+
+        // Función para los emojis
+        window.setMood = function(value) {
+            document.getElementById('mood-rating').value = value;
+            const buttons = document.querySelectorAll('.mood-btn');
+            buttons.forEach((btn, index) => {
+                if (index + 1 === value) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+            saveData();
+        };
+
+        // Resetear visuales de botones (al cambiar de día a uno vacío)
+        function resetVisuals() {
+            document.querySelectorAll('.rating-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('leisure-alcohol-amt').classList.add('hidden');
+            document.getElementById('leisure-games-mins').classList.add('hidden');
+        }
+
+        // --- 5. LÓGICA DE GUARDADO Y CARGA (CORE) ---
+
+        // Helper para obtener la base de datos completa
+        function getDB() {
+            return JSON.parse(localStorage.getItem('dailyTrackerData')) || {};
+        }
+
+        function loadData(date) {
+            const db = getDB();
+            const dayData = db[date] || {};
+
+            // 1. Resetear todo visualmente primero
+            resetVisuals();
+
+            // 2. Rellenar campos
+            for (const [id, type] of Object.entries(fields)) {
+                const el = document.getElementById(id);
+                if (!el) continue;
+
+                const value = dayData[id];
+
+                if (type === 'chk') {
+                    el.checked = !!value;
+                } else {
+                    el.value = value || '';
+                }
+
+                // Restaurar estados visuales específicos
+                if (type === 'val' && value) {
+                    // Si es rating numérico
+                    if (id.includes('energy') || id.includes('productivity')) {
+                        const container = document.querySelector(`.rating-container[data-target="${id}"]`);
+                        if(container) {
+                            const btn = container.querySelectorAll('.rating-btn')[value - 1];
+                            if(btn) btn.classList.add('active');
+                        }
+                    }
+                    // Si es mood
+                    if (id === 'mood-rating') {
+                        const btn = document.querySelectorAll('.mood-btn')[value - 1];
+                        if(btn) btn.classList.add('active');
+                    }
+                }
+            }
+
+            // Restaurar visibilidad condicional
+            if(dayData['leisure-alcohol']) document.getElementById('leisure-alcohol-amt').classList.remove('hidden');
+            if(dayData['leisure-games']) document.getElementById('leisure-games-mins').classList.remove('hidden');
+        }
+
+        function saveData() {
+            const date = datePicker.value;
+            if (!date) return;
+
+            const db = getDB();
+            const dayData = {};
+
+            // Recolectar datos
+            for (const [id, type] of Object.entries(fields)) {
+                const el = document.getElementById(id);
+                if (!el) continue;
+
+                if (type === 'chk') {
+                    dayData[id] = el.checked;
+                } else if (type === 'num') {
+                    dayData[id] = el.value ? parseFloat(el.value) : null;
+                } else {
+                    dayData[id] = el.value;
+                }
+            }
+
+            // Guardar en el objeto principal
+            db[date] = dayData;
+            localStorage.setItem('dailyTrackerData', JSON.stringify(db));
+
+            // Feedback visual (Toast)
+            showToast();
+        }
+
+        function showToast() {
+            saveToast.classList.add('visible');
+            setTimeout(() => {
+                saveToast.classList.remove('visible');
+            }, 2000);
+        }
+
+        // --- 6. EVENT LISTENERS ---
+
+        // Escuchar cambios en la fecha
+        datePicker.addEventListener('change', (e) => {
+            loadData(e.target.value);
+        });
+
+        // Escuchar cambios en todos los inputs para auto-save
+        document.querySelectorAll('input, textarea').forEach(el => {
+            el.addEventListener('input', saveData);
+            el.addEventListener('change', saveData);
+        });
+
+        // --- 7. EXPORTAR DATOS ---
+        window.downloadData = function() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(getDB(), null, 2));
+            const downloadAnchorNode = document.createElement('a');
+            downloadAnchorNode.setAttribute("href", dataStr);
+            downloadAnchorNode.setAttribute("download", "daily_tracker_backup_" + new Date().toISOString().split('T')[0] + ".json");
+            document.body.appendChild(downloadAnchorNode);
+            downloadAnchorNode.click();
+            downloadAnchorNode.remove();
+        }
+
+    </script>
+</body>
+</html>
